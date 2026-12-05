@@ -71,7 +71,10 @@ docs: ローカル起動手順を整理
   - 未実行または失敗した確認（ない場合も「なし」と記載する）
 - repositoryで有効なrequired checksをすべて通し、[変更範囲に応じた検証](DEVELOPMENT.md#検証)の結果をPRへ記載する。
 - conflictを解消し、意図しないファイルや生成物が含まれていないことを確認する。
-- squash mergeを使用し、merge後は作業branchを削除する。
+
+### PRのマージ
+
+作業branchのコミットを統合先の履歴に残すため、PRはマージコミットで取り込む。GitHubでは「Create a merge commit」を選び、CLIでは `gh pr merge <PR番号> --merge --match-head-commit <確認済みのhead SHA>` を使う。マージ後に作業branchを削除する。
 
 ## ReleaseとHotfix
 
