@@ -4,7 +4,7 @@ MoneyHooksのバックエンドAPIです。GoとEchoでHTTP APIを提供しま�
 
 ## ローカル開発
 
-Docker ComposeでPostgreSQL、Firebase Auth Emulator、APIを起動します。
+Docker ComposeでCockroachDB、Firebase Auth Emulator、APIを起動します。
 
 ```bash
 docker compose up --build
@@ -16,7 +16,7 @@ docker compose up --build
 curl http://localhost:8080/
 ```
 
-Firebase Emulator UIは `http://localhost:4000/auth`、ホストからのAuth Emulator接続先は `http://localhost:9099` です。
+CockroachDBのDB Consoleは `http://localhost:8081` です。Firebase Emulator UIは `http://localhost:4000/auth`、ホストからのAuth Emulator接続先は `http://localhost:9099` です。
 
 一般業務APIはFirebaseのGoogleログインを使います。日次ジョブはCloud Scheduler用のOIDC認証を使います。[HTTPリクエストの流れ](docs/ARCHITECTURE.md#httpリクエストの流れ)
 

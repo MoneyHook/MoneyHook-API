@@ -4,11 +4,12 @@
 
 起動と疎通確認は[README](../README.md#ローカル開発)を参照する。環境変数・ポート・起動順序の設定は[Compose](../compose.yaml)で確認できる。
 
-- 通常のComposeはFirebase Auth Emulatorがhealthyになってから、migration、master data、sample dataの順にDBを初期化し、APIを起動する。APIはAuth Emulatorへ `firebase:9099` で接続する。
+- 通常のComposeはCockroachDBとFirebase Auth Emulatorがhealthyになってから、Goのmigrationでスキーマとseedを整え、APIを起動する。CockroachDBは開発用の単一ノードで、データは `cockroach-data` ボリュームに保存する。
+- ローカルDBでSQLを実行するには `docker compose exec cockroachdb cockroach sql --insecure --database=moneyhook` を使う。
 - Dev Containerは[Compose上書き](../.devcontainer/compose.devcontainer.yaml)でGoサービスを待機させる。[Run and Debug](../.vscode/launch.json)の `Seed Database`、`Launch API (Air)` の順に実行する。
 - [E2E用Compose](../compose.e2e.yaml)は通常の起動手順を引き継ぎ、E2E用のCORS originを上書きする。
 
-DB初期化コマンドは `app/` から `go run ./cmd/migrate` を実行する。最初に `postgres` メンテナンスDBへ接続して、`POSTGRES_DATABASE` が存在しなければ作成する。初回作成時はPostgreSQLユーザーにDB作成権限が必要。
+DB初期化コマンドは `app/` から `go run ./cmd/migrate` を実行する。最初に `postgres` メンテナンスDBへ接続して、`POSTGRES_DATABASE` が存在しなければ作成する。初回作成時は接続ユーザーにDB作成権限が必要。
 
 通常のComposeは次の開発用フラグを有効にする。本番環境では両方を無効にする。
 
