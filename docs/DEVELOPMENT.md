@@ -18,6 +18,12 @@ DB初期化コマンドは `app/` から `go run ./cmd/migrate` を実行する�
 
 seedを有効にすると、固定開発ユーザーの取引、固定費、予算、支払方法、カスタム／非表示サブカテゴリ、表示設定を実行のたびに再生成する。再生成する個人取引に紐づく家族の共有記録・控えも削除する。家族の所属、他の利用者の取引、原本を参照しない代理入力は保持する。開発ユーザーの変更を保持してmigrationするには `ENABLE_SEED_DATA=false go run ./cmd/migrate` を実行する。
 
+## セキュリティ検査
+
+[Security scans](../.github/workflows/security-scan.yml) は `development` と `master` への PR・push で、Go の `govulncheck` と最終コンテナイメージの Trivy 検査を実行する。Trivy は重大度が High または Critical の指摘を報告し、検出時はジョブが失敗する。`govulncheck` の Go バージョンは [Dockerfile](../Dockerfile) のビルド用バージョンに合わせる。
+
+週次実行と手動実行は、ワークフローがデフォルトブランチの `master` に入ると利用できる。検査結果は GitHub の Actions、CodeQL・Dependabot・シークレット検出の通知は Security and quality で確認する。
+
 ## 検証
 
 Goのコマンドはmodule rootの `app/` で実行する。[Goのバージョン](../app/go.mod)
