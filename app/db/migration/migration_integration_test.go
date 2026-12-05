@@ -13,8 +13,6 @@ import (
 	"fmt"
 	"net/url"
 	"os"
-	"path/filepath"
-	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -658,13 +656,7 @@ func insertLegacyCompatibilityFixture(t *testing.T, db *gorm.DB) userSchema {
 
 func exerciseLegacySchema(t *testing.T, db *gorm.DB, databaseName string) {
 	t.Helper()
-	_, currentFile, _, ok := runtime.Caller(0)
-	if !ok {
-		t.Fatal("resolve integration test path")
-	}
-	directory := filepath.Join("psql", "init")
-	fileName := "init.sql"
-	legacyPath := filepath.Join(filepath.Dir(currentFile), "..", "..", "..", directory, fileName)
+	const legacyPath = "testdata/legacy_postgres.sql"
 	legacySQL, err := os.ReadFile(legacyPath)
 	if err != nil {
 		t.Fatalf("read legacy schema %s: %v", legacyPath, err)
@@ -672,7 +664,7 @@ func exerciseLegacySchema(t *testing.T, db *gorm.DB, databaseName string) {
 	if err := db.Exec(string(legacySQL)).Error; err != nil {
 		t.Fatalf("apply legacy schema %s: %v", legacyPath, err)
 	}
-	// PostgreSQL sequences are not advanced by the fixed IDs in init.sql. Run the
+	// PostgreSQL sequences are not advanced by the fixed IDs in the fixture. Run the
 	// normal startup repair once before loading the compatibility sample fixture.
 	if err := Run(context.Background(), db, databaseName, Options{}); err != nil {
 		t.Fatalf("migrate legacy schema before loading compatibility data: %v", err)
