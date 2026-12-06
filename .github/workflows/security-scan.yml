@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           # Match the Go toolchain used to build the production image.
-          go-version: '1.27.0'
+          go-version: '1.27.4'
           cache-dependency-path: app/go.sum
       - name: Run govulncheck
         working-directory: app
