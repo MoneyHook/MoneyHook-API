@@ -5,6 +5,7 @@ package migration
 import (
 	h "MoneyHook/MoneyHook-API/household"
 	"MoneyHook/MoneyHook-API/model"
+	"MoneyHook/MoneyHook-API/savings"
 	userdomain "MoneyHook/MoneyHook-API/user"
 	"context"
 	"crypto/sha256"
@@ -80,6 +81,7 @@ func exerciseMigration(t *testing.T, db *gorm.DB, databaseName string) {
 			t.Fatalf("users.%s was not added by migration", column)
 		}
 	}
+	t.Run("savings", func(t *testing.T) { exerciseSavings(t, db) })
 	if !db.Migrator().HasTable("budget") {
 		t.Fatal("budget table was not added by migration")
 	}
@@ -732,5 +734,53 @@ func closeGormDB(db *gorm.DB) {
 	sqlDB, err := db.DB()
 	if err == nil {
 		_ = sqlDB.Close()
+	}
+}
+
+func exerciseSavings(t *testing.T, db *gorm.DB) {
+	ctx := context.Background()
+	store := store_postgres.NewSavingsStore(db)
+	mustExec(t, db, "INSERT INTO users(user_id,user_no) VALUES ('savings-a',10101),('savings-b',10102)")
+	defer mustExec(t, db, "DELETE FROM users WHERE user_no IN (10101,10102)")
+	defer mustExec(t, db, "DELETE FROM savings_records WHERE user_no IN (10101,10102)")
+	r := savings.Record{RecordedOn: "2026-12-01", Amount: 123, Memo: "貯金"}
+	for _, user := range []string{"10101", "10102"} {
+		if err := store.Save(ctx, user, r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := store.Save(ctx, "10101", r); !errors.Is(err, savings.ErrDuplicate) {
+		t.Fatalf("duplicate: %v", err)
+	}
+	r.RecordedOn = "2026-11-01"
+	r.Amount = -1
+	if err := store.Save(ctx, "10101", r); err == nil {
+		t.Fatal("negative amount accepted")
+	}
+	r.Amount = 0
+	if err := store.Save(ctx, "10101", r); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := store.List(ctx, "10101")
+	if err != nil || len(rows) != 2 || rows[0].Amount != 123 || rows[1].Amount != 0 || rows[0].Memo != "貯金" {
+		t.Fatalf("list: %+v %v", rows, err)
+	}
+	r = rows[0]
+	r.Amount = 555
+	if err := store.Save(ctx, "10102", r); !errors.Is(err, savings.ErrNotFound) {
+		t.Fatalf("cross-user update: %v", err)
+	}
+	if err := store.Delete(ctx, "10102", r.ID); !errors.Is(err, savings.ErrNotFound) {
+		t.Fatalf("cross-user delete: %v", err)
+	}
+	if err := store.Save(ctx, "10101", r); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Delete(ctx, "10101", rows[1].ID); err != nil {
+		t.Fatal(err)
+	}
+	rows, err = store.List(ctx, "10101")
+	if err != nil || len(rows) != 1 || rows[0] != r {
+		t.Fatalf("updated list: %+v %v", rows, err)
 	}
 }
