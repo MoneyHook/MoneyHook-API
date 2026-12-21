@@ -48,6 +48,12 @@ func (h *Handler) Register(api *echo.Group) {
 	reactV1.PATCH("/households/:householdId/subcategories/:referenceId", h.household.SaveSubcategories)
 	reactV1.GET("/households/:householdId/analytics/:group", h.household.Analytics)
 	reactV1.GET("/households/:householdId/duplicate-candidates", h.household.Duplicates)
+	records := reactV1.Group("/savings")
+	records.GET("", h.savings.List)
+	records.POST("", h.savings.Write)
+	records.PUT("/:id", h.savings.Write)
+	records.DELETE("/:id", h.savings.Write)
+
 	budget := reactV1.Group("/budget")
 	budget.GET("", h.budget.GetV1Budget)
 	budget.PUT("", h.budget.PutV1Budget)
