@@ -11,6 +11,7 @@ import (
 	householdhandler "MoneyHook/MoneyHook-API/handler/household"
 	jobhandler "MoneyHook/MoneyHook-API/handler/job"
 	paymenthandler "MoneyHook/MoneyHook-API/handler/payment"
+	savingshandler "MoneyHook/MoneyHook-API/handler/savings"
 	settingshandler "MoneyHook/MoneyHook-API/handler/settings"
 	subcategoryhandler "MoneyHook/MoneyHook-API/handler/subcategory"
 	transactionhandler "MoneyHook/MoneyHook-API/handler/transaction"
@@ -18,6 +19,7 @@ import (
 	jobdomain "MoneyHook/MoneyHook-API/job"
 	paymentresource "MoneyHook/MoneyHook-API/paymentresource"
 	"MoneyHook/MoneyHook-API/router"
+	"MoneyHook/MoneyHook-API/savings"
 	settingsdomain "MoneyHook/MoneyHook-API/settings"
 	subcategorydomain "MoneyHook/MoneyHook-API/subcategory"
 	transactiondomain "MoneyHook/MoneyHook-API/transaction"
@@ -30,6 +32,7 @@ type Dependencies struct {
 	SchedulerToken       router.SchedulerIDTokenValidator
 	SchedulerAuth        router.SchedulerAuthConfig
 	UserStore            user.Store
+	SavingsStore         savings.Store
 	BudgetStore          budgetdomain.Store
 	SettingsStore        settingsdomain.Store
 	TransactionStore     transactiondomain.Store
@@ -46,6 +49,7 @@ type Handler struct {
 	schedulerToken router.SchedulerIDTokenValidator
 	schedulerAuth  router.SchedulerAuthConfig
 	userStore      user.Store
+	savings        *savingshandler.Handler
 	budget         *budgethandler.Handler
 	settings       *settingshandler.Handler
 	transaction    *transactionhandler.Handler
@@ -64,6 +68,7 @@ func New(dependencies Dependencies) *Handler {
 		schedulerToken: dependencies.SchedulerToken,
 		schedulerAuth:  dependencies.SchedulerAuth,
 		userStore:      dependencies.UserStore,
+		savings:        savingshandler.New(dependencies.SavingsStore),
 		budget:         budgethandler.New(dependencies.BudgetStore),
 		settings:       settingshandler.New(dependencies.SettingsStore),
 		transaction: transactionhandler.New(
