@@ -11,7 +11,6 @@
     "vscode": {
       "extensions": [
         "golang.go",
-        "garytyler.darcula-pycharm",
         "oderwat.indent-rainbow",
         "mosapride.zenkaku",
         "MS-CEINTL.vscode-language-pack-ja",
@@ -23,7 +22,8 @@
         "GitHub.copilot",
         "GitHub.copilot-chat",
         "mhutchie.git-graph",
-        "eamodio.gitlens"
+        "eamodio.gitlens",
+        "malvery.darcula-pycharm-dimmed"
       ]
     }
   },
