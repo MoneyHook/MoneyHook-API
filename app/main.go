@@ -56,6 +56,7 @@ func main() {
 		SchedulerToken:       router.GoogleSchedulerIDTokenValidator{},
 		SchedulerAuth:        schedulerAuth,
 		UserStore:            d.UserStore,
+		SavingsStore:         d.SavingsStore,
 		BudgetStore:          d.BudgetStore,
 		SettingsStore:        d.SettingsStore,
 		TransactionStore:     d.TransactionStore,

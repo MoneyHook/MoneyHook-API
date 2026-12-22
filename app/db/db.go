@@ -9,6 +9,7 @@ import (
 	household "MoneyHook/MoneyHook-API/household"
 	job "MoneyHook/MoneyHook-API/job"
 	paymentresource "MoneyHook/MoneyHook-API/paymentresource"
+	"MoneyHook/MoneyHook-API/savings"
 	settings "MoneyHook/MoneyHook-API/settings"
 	"MoneyHook/MoneyHook-API/store_postgres"
 	subcategory "MoneyHook/MoneyHook-API/subcategory"
@@ -30,6 +31,7 @@ import (
 type Store struct {
 	HouseholdStore       household.Store
 	UserStore            user.Store
+	SavingsStore         savings.Store
 	BudgetStore          budget.Store
 	SettingsStore        settings.Store
 	TransactionStore     transaction.Store
@@ -96,7 +98,7 @@ func newStore(db *gorm.DB) *Store {
 	pr := store_postgres.NewPaymentResourceStore(db)
 	job := store_postgres.NewJobStore(db)
 
-	return &Store{HouseholdStore: store_postgres.NewHouseholdStore(db, os.Getenv("HOUSEHOLD_INVITATION_SECRET")), UserStore: us, BudgetStore: bs, SettingsStore: ss, TransactionStore: ts, FixedStore: fs, CategoryStore: cs, SubCategoryStore: scs, PaymentResourceStore: pr, JobStore: job}
+	return &Store{HouseholdStore: store_postgres.NewHouseholdStore(db, os.Getenv("HOUSEHOLD_INVITATION_SECRET")), UserStore: us, SavingsStore: store_postgres.NewSavingsStore(db), BudgetStore: bs, SettingsStore: ss, TransactionStore: ts, FixedStore: fs, CategoryStore: cs, SubCategoryStore: scs, PaymentResourceStore: pr, JobStore: job}
 }
 
 func ensurePostgresDatabase(ctx context.Context, databaseName string) error {

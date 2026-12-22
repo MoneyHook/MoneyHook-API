@@ -13,6 +13,18 @@ type userSchema struct {
 
 func (userSchema) TableName() string { return "users" }
 
+type savingsSchema struct {
+	ID         int64     `gorm:"column:id;primaryKey;autoIncrement"`
+	UserNo     uint64    `gorm:"column:user_no;not null"`
+	RecordedOn string    `gorm:"column:recorded_on;type:date;not null"`
+	Amount     int64     `gorm:"column:amount;not null;check:ck_savings_amount,amount >= 0 AND amount <= 9007199254740991"`
+	Memo       string    `gorm:"column:memo;type:varchar(500);not null;default:''"`
+	CreatedAt  time.Time `gorm:"column:created_at;not null;default:CURRENT_TIMESTAMP"`
+	UpdatedAt  time.Time `gorm:"column:updated_at;not null;default:CURRENT_TIMESTAMP"`
+}
+
+func (savingsSchema) TableName() string { return "savings_records" }
+
 type budgetSchema struct {
 	UserNo              uint64 `gorm:"column:user_no;primaryKey"`
 	EffectiveFrom       string `gorm:"column:effective_from;type:date;primaryKey"`
@@ -101,6 +113,7 @@ func (monthlyTransactionSchema) TableName() string { return "monthly_transaction
 var schemaModels = []any{
 	&userSchema{},
 	&budgetSchema{},
+	&savingsSchema{},
 	&categorySchema{},
 	&subCategorySchema{},
 	&hiddenSubCategorySchema{},
@@ -117,6 +130,7 @@ type uniqueRequirement struct {
 }
 
 var uniqueRequirements = []uniqueRequirement{
+	{Name: "uq_savings_user_date", Table: "savings_records", Columns: []string{"user_no", "recorded_on"}},
 	{Name: "uq_users_user_id", Table: "users", Columns: []string{"user_id"}},
 	{Name: "uq_sub_category_user_category_name", Table: "sub_category", Columns: []string{"user_no", "category_id", "sub_category_name"}},
 	{Name: "uq_hidden_sub_category_user_sub_category", Table: "hidden_sub_category", Columns: []string{"user_no", "sub_category_id"}},
@@ -133,6 +147,7 @@ type foreignKeyRequirement struct {
 }
 
 var foreignKeyRequirements = []foreignKeyRequirement{
+	{Name: "fk_savings_user", Table: "savings_records", Column: "user_no", ReferencedTable: "users", ReferencedColumn: "user_no"},
 	{Name: "fk_budget_user", Table: "budget", Column: "user_no", ReferencedTable: "users", ReferencedColumn: "user_no"},
 	{Name: "fk_sub_category_user", Table: "sub_category", Column: "user_no", ReferencedTable: "users", ReferencedColumn: "user_no"},
 	{Name: "fk_sub_category_category", Table: "sub_category", Column: "category_id", ReferencedTable: "category", ReferencedColumn: "category_id"},

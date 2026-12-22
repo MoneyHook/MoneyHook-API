@@ -39,6 +39,7 @@ main
 既存クライアント向けの旧APIとReact向けv1 APIを同時に提供します。
 
 - v1は `/api/v1/...` 配下です。未知のJSON fieldを拒否し、`status`、`code`、`message` を持つエラー形式を使用します。新しいReact機能は原則としてv1へ追加します。
+- 貯金メモは認証済みの本人に限定し、`/api/v1/savings` で一覧・登録、`/api/v1/savings/{id}` で更新・削除する。`savings_records` は本人・日付で一意とし、重複は409、他人または存在しないIDは404を返す。金額は0からJavaScriptの安全な整数上限までとし、取引・家族集計には含めない。
 - 旧APIは既存クライアントとの互換性を維持します。置換や削除は、利用クライアントへの影響を確認した別変更として扱います。
 
 HTTP契約の正本はReactリポジトリの [`contracts/openapi.yaml`](https://github.com/MoneyHook/MoneyHook-FRONT/blob/develop/contracts/openapi.yaml) です。route・method、parameter、request/response、status code、認証要件の変更は、[React開発ガイドの「API契約の変更」](https://github.com/MoneyHook/MoneyHook-FRONT/blob/develop/docs/DEVELOPMENT.md)を参照してください。構造整理ではこれらのHTTP挙動、DB schema、保存済みデータを維持します。
